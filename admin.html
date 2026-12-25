@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tableau de bord</title>
+<style>body{font-family:system-ui;background:#fbf3e6;color:#3d2415;max-width:700px;margin:auto;padding:16px}input,button,select{font:inherit;padding:8px;margin:3px}article{background:#fff;border-radius:10px;padding:14px;margin:10px 0}</style></head><body>
+<h1>Mes commandes</h1>
+<form id="f"><input id="tel" placeholder="Mon numéro" required><input id="mdp" type="password" placeholder="Mot de passe" required><button>Entrer</button></form>
+<button id="maj">Actualiser</button>
+<div id="liste"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Même URL et même clé publique que dans compte.js
+const db = supabase.createClient("https://cuozoeafueredhtevslh.supabase.co", "sb_publishable_xVVeDP1SlTTktBN6wkGzeA_mpDZbLKD");
+const liste = document.getElementById("liste");
+function ajouter(parent, type, texte) {
+  const e = document.createElement(type); e.textContent = texte; parent.append(e); return e;
+}
+async function charger() {
+  const c = await db.from("commandes").select("*").order("date_livraison");
+  const p = await db.from("profils").select("*");
+  const m = await db.from("produits").select("*");
+  if (c.error || p.error || m.error) return alert("Erreur de chargement");
+  liste.replaceChildren();
+  if (!c.data.length) ajouter(liste, "p", "Aucune commande visible.");
+  for (const x of c.data) {
+    const qui = p.data.find(u => u.id === x.client) || {};
+    const a = ajouter(liste, "article", "");
+    ajouter(a, "h3", `N°${x.id} · ${x.total} FCFA · livraison le ${x.date_livraison}`);
+    ajouter(a, "p", `${qui.nom || "?"} · ${qui.tel || ""} · ${x.adresse}`);
+    ajouter(a, "p", x.articles.map(l => `${l.q} × ${(m.data.find(q => q.id === l.id) || {}).nom} (case ${l.id})`).join(", "));
+    const s = ajouter(a, "select", "");
+    for (const v of ["en_attente", "payee", "livree", "annulee"]) ajouter(s, "option", v);
+    s.value = x.statut;
+    s.onchange = async () => {
+      const { error } = await db.from("commandes").update({ statut: s.value }).eq("id", x.id);
+      if (error) alert(error.message);
+    };
+  }
+}
+document.getElementById("f").onsubmit = async e => {
+  e.preventDefault();
+  const tel = document.getElementById("tel").value.replace(/\D/g, "").slice(-9);
+  const { error } = await db.auth.signInWithPassword({ email: `${tel}@clients.maisongaufre.app`, password: document.getElementById("mdp").value });
+  if (error) return alert("Connexion refusée");
+  charger();
+};
+document.getElementById("maj").onclick = charger;
+</script></body></html>
