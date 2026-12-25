@@ -126,14 +126,14 @@ const produits=[
  ["Chantilly","sucre",1500],["Chocolat","sucre",1500],["Chocolat chantilly","sucre",2000],["Jambon fromage","sale",2000],
  ["Banane chocolat","sucre",2000],["Banane chantilly","sucre",2000],["Chantilly","sucre",1500],["Chocolat","sucre",1500],
  ["Chocolat chantilly","sucre",2000],["Jambon fromage","sale",2000],["Jambon fromage","sale",2000]
-].map(([nom,type,prix],i)=>({id:i+1,nom,type,prix,photo:"",
+].map(([nom,type,prix],i)=>({id:i+1,nom,type,prix,photo:`images/${i+1}.jpg`,
  couleur:type=="sale"?"#ffe08a":nom.includes("Chocolat")?"#e3c3a3":"#fff0cc"}));
 
 const $=s=>document.querySelector(s);
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}};
 const garder=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let panier=[],favoris=lire("fav",[]),avis=lire("avis",[]),filtre="tout";
-const visuel=p=>p.photo?`<img src="${p.photo}" alt="${p.nom}">`:'<span>Photo à venir</span>';
+const visuel=p=>p.photo?`<img src="${p.photo}" alt="${p.nom}" onerror="this.replaceWith('Photo à venir')">`:'<span>Photo à venir</span>';
 
 function menu(){
  $("#menu").innerHTML=produits.filter(p=>filtre=="tout"||p.type==filtre||(filtre=="fav"&&favoris.includes(p.id))).map(p=>`
