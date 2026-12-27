@@ -68,7 +68,7 @@ async function chargerCarte() {
       if (r.error) return alert(r.error.message);
       chargerCarte();
     };
-    ajouter(a, "button", "Supprimer").onclick = async () => {
+    ajouter(a, "button", "Modifier").onclick = async () => { const nom = prompt("Nom du plat", p.nom); if (nom === null) return; const prix = prompt("Prix en FCFA", p.prix); if (prix === null) return; if (!nom.trim() || !/^[1-9][0-9]*$/.test(prix.trim())) return alert("Nom ou prix invalide"); const r = await db.from("produits").update({ nom: nom.trim(), prix: Number(prix) }).eq("id", p.id); if (r.error) return alert(r.error.message); chargerCarte(); }; ajouter(a, "button", "Photo").onclick = () => { const f = document.createElement("input"); f.type = "file"; f.accept = "image/*"; f.onchange = async () => { const n = `${Date.now()}.jpg`; const e = await db.storage.from("plats").upload(n, await reduire(f.files[0]), { contentType: "image/jpeg" }); if (e.error) return alert(e.error.message); const r = await db.from("produits").update({ photo: db.storage.from("plats").getPublicUrl(n).data.publicUrl }).eq("id", p.id); if (r.error) return alert(r.error.message); chargerCarte(); }; f.click(); };  ajouter(a, "button", "Supprimer").onclick = async () => {
       if (!confirm(`Supprimer « ${p.nom} » ?`)) return;
       const r = await db.from("produits").update({ supprime: true, actif: false }).eq("id", p.id);
       if (r.error) return alert(r.error.message);
