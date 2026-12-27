@@ -46,6 +46,14 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
   }
   majFidelite();
 
+  // La carte vient de la base de données
+  const propre = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  db.from("produits").select("*").eq("actif", true).order("id").then(({ data, error }) => {
+    if (error || !data.length || !data[0].type) return;
+    produits.splice(0, produits.length, ...data.map(p => ({ ...p, nom: propre(p.nom), photo: propre(p.photo || "") })));
+    menu();
+  });
+
   $("#payer").textContent = "Commander";
   // Le nom et le numéro viennent du compte
   $("#nom").hidden = $("#tel").hidden = true;

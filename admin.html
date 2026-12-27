@@ -6,6 +6,17 @@
 <form id="f"><input id="tel" placeholder="Mon numéro" required><input id="mdp" type="password" placeholder="Mot de passe" required><button>Entrer</button></form>
 <button id="maj">Actualiser</button>
 <div id="liste"></div>
+<section id="carte" hidden>
+<h2>Ma carte</h2>
+<form id="plat">
+<input id="p-nom" placeholder="Nom du plat" maxlength="60" required>
+<input id="p-prix" type="number" min="1" step="1" placeholder="Prix (FCFA)" required>
+<select id="p-type"><option value="sucre">Sucré</option><option value="sale">Salé</option></select>
+<label>Photo <input id="p-photo" type="file" accept="image/*" required></label>
+<button id="p-ok">Ajouter à la carte</button>
+</form>
+<div id="plats"></div>
+</section>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Même URL et même clé publique que dans compte.js
@@ -14,7 +25,50 @@ const liste = document.getElementById("liste");
 function ajouter(parent, type, texte) {
   const e = document.createElement(type); e.textContent = texte; parent.append(e); return e;
 }
+async function chargerCarte() {
+  const admin = await db.rpc("est_admin");
+  document.getElementById("carte").hidden = admin.data !== true;
+  if (admin.data !== true) return;
+  const { data, error } = await db.from("produits").select("*").order("id");
+  if (error) return alert(error.message);
+  const zone = document.getElementById("plats");
+  zone.replaceChildren();
+  for (const p of data) {
+    const a = ajouter(zone, "article", `${p.nom} · ${p.prix} FCFA${p.actif ? "" : " (masqué)"} `);
+    ajouter(a, "button", p.actif ? "Masquer" : "Afficher").onclick = async () => {
+      const r = await db.from("produits").update({ actif: !p.actif }).eq("id", p.id);
+      if (r.error) return alert(r.error.message);
+      chargerCarte();
+    };
+  }
+}
+// Réduit la photo avant l'envoi
+async function reduire(fichier) {
+  const image = await createImageBitmap(fichier);
+  const k = Math.min(1, 900 / Math.max(image.width, image.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(image.width * k); c.height = Math.round(image.height * k);
+  c.getContext("2d").drawImage(image, 0, 0, c.width, c.height);
+  return new Promise(ok => c.toBlob(ok, "image/jpeg", 0.8));
+}
+document.getElementById("plat").onsubmit = async e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const bouton = document.getElementById("p-ok");
+  bouton.disabled = true;
+  try {
+    const nom = `${Date.now()}.jpg`;
+    const envoi = await db.storage.from("plats").upload(nom, await reduire(document.getElementById("p-photo").files[0]), { contentType: "image/jpeg" });
+    if (envoi.error) throw envoi.error;
+    const photo = db.storage.from("plats").getPublicUrl(nom).data.publicUrl;
+    const r = await db.from("produits").insert({ nom: v("p-nom"), prix: Number(v("p-prix")), type: v("p-type"), photo });
+    if (r.error) throw r.error;
+    e.target.reset(); alert("Plat ajouté !"); chargerCarte();
+  } catch (err) { alert("Échec : " + err.message); }
+  bouton.disabled = false;
+};
 async function charger() {
+  chargerCarte();
   const c = await db.from("commandes").select("*").order("date_livraison");
   const p = await db.from("profils").select("*");
   const m = await db.from("produits").select("*");
