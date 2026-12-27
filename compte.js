@@ -54,6 +54,8 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
     menu();
   });
 
+  // Commande possible le jour même
+  $("#date").min = $("#date").value = new Date().toISOString().slice(0, 10);
   $("#payer").textContent = "Commander";
   // Le nom et le numéro viennent du compte
   $("#nom").hidden = $("#tel").hidden = true;
