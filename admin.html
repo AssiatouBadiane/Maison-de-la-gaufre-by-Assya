@@ -19,7 +19,7 @@ article select{width:100%;margin-top:8px}
 <h1>Ma Maison de la Gaufre</h1>
 <form id="f"><input id="tel" type="tel" placeholder="Mon numéro" required><input id="mdp" type="password" placeholder="Mot de passe" required><button class="fort">Entrer</button></form>
 <div id="bord" hidden>
-<nav><button id="o-cmd" class="fort">Commandes</button><button id="o-carte">Ma carte</button><button id="maj">Actualiser</button><button id="sortir">Sortir</button></nav>
+<nav><button id="o-cmd" class="fort">Commandes</button><button id="o-carte">Ma carte</button></nav>
 <section id="vue-cmd">
 <nav id="filtres"></nav>
 <div id="cadeaux"></div>
@@ -190,7 +190,7 @@ $("f").onsubmit = async e => {
   if (error) return alert("Connexion refusée");
   e.target.reset(); connecte(true);
 };
-$("maj").onclick = charger;
-$("sortir").onclick = async () => { await db.auth.signOut(); connecte(false); };
+setInterval(() => { if (!$("bord").hidden && !$("vue-cmd").hidden && !document.hidden && !document.querySelector("details[open]") && !["SELECT","INPUT"].includes(document.activeElement.tagName)) charger(); }, 30000);
+
 db.auth.getSession().then(({ data }) => { if (data.session) connecte(true); });
 </script></body></html>
