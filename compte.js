@@ -81,7 +81,7 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
     if (!data.session) { commandes = 0; return fidelite(); }
     const id = data.session.user.id;
     await chercherPaiement(id);
-    const c = await db.from("commandes").select("*", { count: "exact", head: true }).in("statut", ["payee", "livree"]).eq("client", id);
+    const c = await db.from("commandes").select("*", { count: "exact", head: true }).in("statut", ["payee", "prete", "livree"]).eq("client", id);
     const k = await db.from("cadeaux").select("statut").eq("client", id);
     if (c.error || k.error) return;
     const dispo = Math.floor(c.count / 5) - k.data.length;
@@ -113,7 +113,8 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
     if (!panier.length || !$("#adresse").value.trim() || !$("#date").value)
       return alert("Ajoutez une gaufre, une adresse et une date.");
     $("#payer").disabled = true; // évite les commandes en double
-    const { data: num, error } = await db.rpc("commander", {
+    const { data: num, error } = await db.rpc("commander_v2", {
+      quartier: $("#quartier").value, heure: $("#heure").value,
       articles: panier.map(l => ({ id: l.id, q: l.q })),
       adresse: $("#adresse").value.trim(), jour: $("#date").value });
     $("#payer").disabled = false;
@@ -124,4 +125,77 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
     if (aPayer && (NUMERO_WAVE || LIEN_WAVE)) paie.showModal();
     else alert(`Commande n°${num} enregistrée. La boutique vous contactera pour le paiement.`);
   };
+
+  // Livraison, fermeture et annonce
+  const creer = (type, parent, texte = "") => { const e = document.createElement(type); e.textContent = texte; parent.append(e); return e; };
+  const quartier = document.createElement("select"); quartier.id = "quartier"; quartier.style.width = "100%"; quartier.hidden = true;
+  const heureLabel = document.createElement("label"); heureLabel.textContent = "Heure souhaitée ";
+  const heure = creer("input", heureLabel); heure.type = "time"; heure.id = "heure";
+  const infoLivraison = document.createElement("p");
+  $("#payer").before(quartier, heureLabel, infoLivraison);
+  const annonce = document.createElement("p");
+  annonce.style.cssText = "text-align:center;padding:10px;margin:0;background:var(--rose);color:#140d09";
+  annonce.hidden = true; $("nav").after(annonce);
+  db.from("reglages").select("*").single().then(({ data: r }) => {
+    if (!r) return;
+    const message = r.ouvert ? r.annonce : "Commandes fermées pour le moment. " + r.annonce;
+    annonce.textContent = message; annonce.hidden = !message;
+    $("#payer").disabled = !r.ouvert;
+    infoLivraison.textContent = `Commandes du jour même avant ${r.heure_limite} h.`;
+    quartier.hidden = !r.zones.length;
+    if (r.zones.length) creer("option", quartier, "Choisissez votre quartier").value = "";
+    for (const z of r.zones) creer("option", quartier, `${z.nom} : livraison ${z.prix} FCFA`).value = z.nom;
+  });
+
+  // Mes commandes
+  const mes = document.createElement("dialog"); mes.style.cssText = boite.style.cssText; document.body.append(mes);
+  const NOMS = { en_attente: "En attente", payee: "Payée, en préparation", prete: "Prête : venez la récupérer", livree: "Livrée", annulee: "Annulée" };
+  creer("button", $("nav"), "Mes commandes").onclick = async () => {
+    const { data: s } = await db.auth.getSession();
+    if (!s.session) return boite.showModal();
+    const { data } = await db.from("commandes").select("*").eq("client", s.session.user.id).order("id", { ascending: false }).limit(10);
+    mes.replaceChildren(); creer("h3", mes, "Mes commandes");
+    for (const x of data || []) creer("p", mes, `N°${x.id} · ${x.total} FCFA · ${x.date_livraison} · ${NOMS[x.statut]}`);
+    if (!data || !data.length) creer("p", mes, "Aucune commande.");
+    creer("button", mes, "Fermer").onclick = () => mes.close();
+    mes.showModal();
+  };
+
+  // Avis partagés, publiés après validation
+  $("#info").textContent = "Les clients ayant payé une commande peuvent laisser un avis.";
+  $("#form").hidden = false;
+  db.from("avis").select("nom,note,texte").eq("publie", true).order("cree", { ascending: false }).limit(20).then(({ data }) => {
+    $("#liste").replaceChildren();
+    for (const a of data || []) creer("li", $("#liste"), `${"★".repeat(a.note)} ${a.texte} (${a.nom})`);
+  });
+  $("#publier").onclick = async () => {
+    const { data: s } = await db.auth.getSession();
+    if (!s.session) return boite.showModal();
+    const { error } = await db.from("avis").insert({ client: s.session.user.id, nom: (s.session.user.user_metadata.nom || "Client").slice(0, 30),
+      note: $("#note").value.length, texte: $("#avis").value.trim() });
+    if (error) return alert("Avis refusé : il faut une commande payée.");
+    $("#avis").value = ""; alert("Merci ! Votre avis sera publié après validation.");
+  };
+
+  // Prévient le client tant que le site est ouvert
+  const suivi = document.createElement("p");
+  suivi.style.cssText = "position:fixed;left:12px;right:12px;bottom:70px;z-index:6;padding:14px;border-radius:10px;background:var(--rose);color:#140d09;cursor:pointer";
+  suivi.hidden = true; suivi.onclick = () => suivi.hidden = true; document.body.append(suivi);
+  async function suivre() {
+    const { data: s } = await db.auth.getSession();
+    if (!s.session) return;
+    const id = s.session.user.id;
+    const { data } = await db.from("commandes").select("id,statut").eq("client", id).order("id", { ascending: false }).limit(10);
+    if (!data) return;
+    const cle = "statuts-" + id, avant = lire(cle, {});
+    for (const x of data) {
+      if (!avant[x.id] || avant[x.id] === x.statut) continue;
+      const texte = `Commande n°${x.id} : ${NOMS[x.statut]}`;
+      suivi.textContent = texte + " (toucher pour fermer)"; suivi.hidden = false;
+      try { new Notification("Ma Maison de la Gaufre", { body: texte }); } catch {}
+    }
+    garder(cle, Object.fromEntries(data.map(x => [x.id, x.statut])));
+  }
+  suivre(); setInterval(suivre, 30000);
+  $("#payer").addEventListener("click", () => { try { Notification.requestPermission(); } catch {} });
 }

@@ -13,7 +13,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 article{background:var(--carte);border-radius:14px;padding:16px;margin:12px 0;border-left:5px solid var(--or)}
 article p{margin:6px 0}article a{color:var(--or);margin-right:16px}
 article select{width:100%;margin-top:8px}
-.en_attente{border-color:#f2b84b}.payee{border-color:#5cc98a}.livree{border-color:#6aa8e8}.annulee{border-color:#8a7a70;opacity:.6}
+.en_attente{border-color:#f2b84b}.payee{border-color:#5cc98a}.prete{border-color:#d58cf0}.livree{border-color:#6aa8e8}.annulee{border-color:#8a7a70;opacity:.6}
 .plat{display:flex;gap:12px;align-items:center;border:0}.plat img{width:64px;height:64px;object-fit:cover;border-radius:10px}.plat span{flex:1}
 </style></head><body>
 <h1>Ma Maison de la Gaufre</h1>
@@ -41,6 +41,7 @@ article select{width:100%;margin-top:8px}
 </section>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="plus-admin.js"></script>
 <script>
 // Même URL et même clé publique que dans compte.js
 const db = supabase.createClient("https://cuozoeafueredhtevslh.supabase.co", "sb_publishable_xVVeDP1SlTTktBN6wkGzeA_mpDZbLKD");
@@ -100,11 +101,12 @@ document.getElementById("plat").onsubmit = async e => {
   } catch (err) { alert("Échec : " + err.message); }
   bouton.disabled = false;
 };
-const STATUTS = { en_attente: "En attente", payee: "Payée", livree: "Livrée", annulee: "Annulée" };
+const STATUTS = { en_attente: "En attente", payee: "Payée", prete: "Prête", livree: "Livrée", annulee: "Annulée" };
 let filtre = "en_attente", commandes = [], profils = [], plats = [];
 const $ = id => document.getElementById(id);
 async function charger() {
   chargerCarte();
+  chargerPlus();
   const c = await db.from("commandes").select("*").order("date_livraison");
   const p = await db.from("profils").select("*");
   const m = await db.from("produits").select("*");
@@ -131,6 +133,7 @@ function dessiner() {
     if (v === filtre) b.className = "fort";
     b.onclick = () => { filtre = v; dessiner(); };
   }
+  resume();
   liste.replaceChildren();
   const visibles = commandes.filter(x => x.statut === filtre);
   if (!visibles.length) ajouter(liste, "p", "Aucune commande ici.");
@@ -145,10 +148,20 @@ function dessiner() {
     ajouter(a, "h3", `${x.total} FCFA`);
     ajouter(a, "p", `${qui.nom || "?"} · ${x.adresse}`);
     ajouter(a, "p", x.ref_paiement ? `💳 Paiement déclaré : ${x.ref_paiement} (à vérifier dans Wave)` : "Aucun paiement déclaré");
+    if (x.zone || x.heure) ajouter(a, "p", `🛵 ${x.zone || ""} ${x.frais ? "(" + x.frais + " FCFA inclus)" : ""} ${x.heure || ""}`);
     const tel = String(qui.tel || "").replace(/\D/g, "");
     if (tel) {
       ajouter(a, "a", `Appeler ${tel}`).href = `tel:+221${tel}`;
-      ajouter(a, "a", "WhatsApp").href = `https://wa.me/221${tel}`;
+      const message = {
+        en_attente: `Nous avons bien reçu votre commande n°${x.id} (${x.total} FCFA). Merci de la payer par Wave pour que nous la préparions.`,
+        payee: `Paiement reçu pour la commande n°${x.id}. Nous la préparons.`,
+        prete: `Votre commande n°${x.id} est prête, vous pouvez venir la récupérer.`,
+        livree: `Merci pour votre commande n°${x.id}. Bon appétit !`,
+        annulee: `Votre commande n°${x.id} a été annulée.`
+      }[x.statut];
+      const w = ajouter(a, "a", "📲 Prévenir par WhatsApp");
+      w.href = `https://wa.me/221${tel}?text=${encodeURIComponent("Bonjour " + (qui.nom || "") + ". " + message + " Ma Maison de la Gaufre")}`;
+      w.target = "_blank";
     }
     const s = ajouter(a, "select", "");
     for (const [v, nom] of Object.entries(STATUTS)) ajouter(s, "option", nom).value = v;
@@ -156,7 +169,7 @@ function dessiner() {
     s.onchange = async () => {
       const { data, error } = await db.from("commandes").update({ statut: s.value }).eq("id", x.id).select();
       if (error || !data.length) { s.value = x.statut; return alert("Modification refusée"); }
-      x.statut = s.value; dessiner();
+      x.statut = filtre = s.value; dessiner();
     };
   }
 }
