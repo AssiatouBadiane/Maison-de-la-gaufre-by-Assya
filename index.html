@@ -74,7 +74,6 @@ footer{padding-top:40px;text-align:center}
 </style>
 </head>
 <body>
-<div id="portes"><i></i><i></i><button id="entrer" class="fort">Entrer</button></div>
 <div id="spot"></div>
 <nav><strong>Ma Maison de la Gaufre<span class="pend" role="img" aria-label="Mascotte gaufre sucrée"><svg viewBox="0 0 60 90"><path d="M30 0V36" stroke="#c9994f" stroke-width="1.5"/><circle cx="30" cy="60" r="26" fill="#f6c873" stroke="#c98a3c" stroke-width="4"/><path d="M21 37V83M39 37V83M7 52H53M7 70H53" stroke="#dfa552" stroke-width="2"/><path d="M8 50Q12 33 30 33T52 50q-5 7-10 0q-5 9-12 1q-6 8-11 0q-6 6-11-1z" fill="#6b3519"/><g fill="#2b170b"><circle cx="21" cy="62" r="4"/><circle cx="39" cy="62" r="4"/></g><g fill="#fff"><circle cx="22.5" cy="60.5" r="1.4"/><circle cx="40.5" cy="60.5" r="1.4"/></g><g fill="#f08a7e" opacity=".7"><ellipse cx="14" cy="69" rx="4" ry="2.5"/><ellipse cx="46" cy="69" rx="4" ry="2.5"/></g><path d="M25 69q5 6 10 0" fill="none" stroke="#2b170b" stroke-width="2" stroke-linecap="round"/><path d="M30 37l-7-4v8zM30 37l7-4v8z" fill="#e8798f"/></svg></span><span class="pend" role="img" aria-label="Mascotte gaufre salée"><svg viewBox="0 0 60 90"><path d="M30 0V36" stroke="#c9994f" stroke-width="1.5"/><circle cx="30" cy="60" r="26" fill="#f6c873" stroke="#c98a3c" stroke-width="4"/><path d="M21 37V83M39 37V83M7 52H53M7 70H53" stroke="#dfa552" stroke-width="2"/><path d="M8 50Q12 33 30 33T52 50q-5 7-10 0q-5 9-12 1q-6 8-11 0q-6 6-11-1z" fill="#ffd84a"/><g fill="#2b170b"><circle cx="21" cy="62" r="4"/><circle cx="39" cy="62" r="4"/></g><g fill="#fff"><circle cx="22.5" cy="60.5" r="1.4"/><circle cx="40.5" cy="60.5" r="1.4"/></g><g fill="#f08a7e" opacity=".7"><ellipse cx="14" cy="69" rx="4" ry="2.5"/><ellipse cx="46" cy="69" rx="4" ry="2.5"/></g><path d="M25 69q5 6 10 0" fill="none" stroke="#2b170b" stroke-width="2" stroke-linecap="round"/><path d="M30 37l-7-4v8zM30 37l7-4v8z" fill="#e8798f"/></svg></span></strong><a href="#menu">La carte</a><a href="#fidelite">Fidélité</a><a href="#avis-t">Avis</a></nav>
 <section class="hero">
@@ -103,7 +102,12 @@ footer{padding-top:40px;text-align:center}
 <p id="tampons" style="font-size:2rem;color:var(--rose);letter-spacing:8px"></p>
 <p id="cadeau"></p>
 </section>
-<footer><div class="leo"></div><p>Ma Maison de la Gaufre by Assya</p></footer>
+<footer><div class="leo"></div><p id="reseaux" style="display:flex;gap:18px;justify-content:center;flex-wrap:wrap"></p><p>Ma Maison de la Gaufre by Assya</p></footer>
+<script>
+// Colle ici tes liens complets (https://...). Un lien vide reste caché.
+const RESEAUX={TikTok:"",Snapchat:"",Instagram:"",WhatsApp:""};
+for(const [nom,url] of Object.entries(RESEAUX))if(url)document.getElementById("reseaux").append(Object.assign(document.createElement("a"),{textContent:nom,href:url,target:"_blank",rel:"noopener",style:"color:var(--rose)"}));
+</script>
 
 <button id="bulle" class="fort">Panier <span id="nb">0</span></button>
 <aside id="panier">
@@ -211,10 +215,6 @@ function pluie(){
   document.body.append(e);setTimeout(()=>e.remove(),4000);
  }
 }
-$("#entrer").onclick=()=>{
- $("#portes").classList.add("ouvert");
- document.querySelectorAll(".duo b").forEach(b=>{b.style.animation="none";void b.offsetWidth;b.style.animation=""});
-};
 menu();afficher();montrerAvis();
 // Carte de fidélité : 5 commandes = 1 box offerte
 let commandes=lire("commandes",0);

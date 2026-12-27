@@ -22,6 +22,7 @@ article select{width:100%;margin-top:8px}
 <nav><button id="o-cmd" class="fort">Commandes</button><button id="o-carte">Ma carte</button><button id="maj">Actualiser</button><button id="sortir">Sortir</button></nav>
 <section id="vue-cmd">
 <nav id="filtres"></nav>
+<div id="cadeaux"></div>
 <div id="liste"></div>
 </section>
 <section id="vue-carte" hidden>
@@ -51,7 +52,7 @@ async function chargerCarte() {
   const admin = await db.rpc("est_admin");
   document.getElementById("carte").hidden = admin.data !== true;
   if (admin.data !== true) return;
-  const { data, error } = await db.from("produits").select("*").order("id");
+  const { data, error } = await db.from("produits").select("*").eq("supprime", false).order("id");
   if (error) return alert(error.message);
   const zone = document.getElementById("plats");
   zone.replaceChildren();
@@ -63,6 +64,12 @@ async function chargerCarte() {
     ajouter(a, "span", `${p.nom} · ${p.prix} FCFA${p.actif ? "" : " (masqué)"}`);
     ajouter(a, "button", p.actif ? "Masquer" : "Afficher").onclick = async () => {
       const r = await db.from("produits").update({ actif: !p.actif }).eq("id", p.id);
+      if (r.error) return alert(r.error.message);
+      chargerCarte();
+    };
+    ajouter(a, "button", "Supprimer").onclick = async () => {
+      if (!confirm(`Supprimer « ${p.nom} » ?`)) return;
+      const r = await db.from("produits").update({ supprime: true, actif: false }).eq("id", p.id);
       if (r.error) return alert(r.error.message);
       chargerCarte();
     };
@@ -104,6 +111,18 @@ async function charger() {
   if (c.error || p.error || m.error) return alert("Erreur de chargement");
   commandes = c.data; profils = p.data; plats = m.data;
   dessiner();
+  const k = await db.from("cadeaux").select("*").eq("statut", "demande");
+  $("cadeaux").replaceChildren();
+  for (const x of k.data || []) {
+    const qui = profils.find(u => u.id === x.client) || {};
+    const a = ajouter($("cadeaux"), "article", "");
+    ajouter(a, "h3", `🎁 Cadeau à remettre : ${qui.nom || "?"} · ${qui.tel || ""}`);
+    ajouter(a, "button", "Remis").onclick = async () => {
+      const r = await db.from("cadeaux").update({ statut: "remis" }).eq("id", x.id);
+      if (r.error) return alert(r.error.message);
+      charger();
+    };
+  }
 }
 function dessiner() {
   $("filtres").replaceChildren();
@@ -125,6 +144,7 @@ function dessiner() {
     for (const l of x.articles) ajouter(a, "p", `${l.q} × ${(plats.find(q => q.id === l.id) || {}).nom} (case ${l.id})`);
     ajouter(a, "h3", `${x.total} FCFA`);
     ajouter(a, "p", `${qui.nom || "?"} · ${x.adresse}`);
+    ajouter(a, "p", x.ref_paiement ? `💳 Paiement déclaré : ${x.ref_paiement} (à vérifier dans Wave)` : "Aucun paiement déclaré");
     const tel = String(qui.tel || "").replace(/\D/g, "");
     if (tel) {
       ajouter(a, "a", `Appeler ${tel}`).href = `tel:+221${tel}`;

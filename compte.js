@@ -36,13 +36,61 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
   $("#c-entrer").onclick = () => connecter(false);
   $("#c-sortir").onclick = async () => { await db.auth.signOut(); boite.close(); majFidelite(); };
 
+  // Paiement Wave vérifié à la main : remplis l'un des deux
+  const NUMERO_WAVE = "";
+  const LIEN_WAVE = "";
+  const paie = document.createElement("dialog");
+  paie.style.cssText = boite.style.cssText;
+  paie.innerHTML = `<h3>Payer ma commande</h3><p id="w-texte"></p>
+    <p><a id="w-lien" target="_blank" rel="noopener" style="color:var(--rose)">Ouvrir Wave</a></p>
+    <p><input id="w-ref" placeholder="Identifiant de la transaction"></p>
+    <button id="w-ok" class="fort">J’ai payé</button> <button id="w-plus">Plus tard</button>`;
+  document.body.append(paie);
+  const bouton = (parent, texte, action) => {
+    const b = document.createElement("button");
+    b.textContent = texte; b.hidden = true; b.onclick = action; parent.append(b); return b;
+  };
+  let aPayer;
+  const payerBtn = bouton($("nav"), "Payer ma commande", () => paie.showModal());
+  const cadeauBtn = bouton($("#fidelite"), "Réclamer mon cadeau", async () => {
+    const { error } = await db.rpc("reclamer_cadeau");
+    if (error) return alert(error.message);
+    alert("Demande envoyée ! La boutique vous remettra votre box."); majFidelite();
+  });
+  $("#w-plus").onclick = () => paie.close();
+  $("#w-ok").onclick = async () => {
+    const { error } = await db.rpc("declarer_paiement", { num: aPayer.id, ref: $("#w-ref").value });
+    if (error) return alert(error.message);
+    paie.close(); $("#w-ref").value = "";
+    alert("Merci ! Nous vérifions votre paiement avant de préparer la commande."); majFidelite();
+  };
+  async function chercherPaiement(client) {
+    const { data } = await db.from("commandes").select("id,total").eq("client", client)
+      .eq("statut", "en_attente").is("ref_paiement", null).order("id", { ascending: false }).limit(1);
+    aPayer = data && data[0];
+    payerBtn.hidden = !aPayer || !(NUMERO_WAVE || LIEN_WAVE);
+    if (payerBtn.hidden) return;
+    $("#w-texte").textContent = `Commande n°${aPayer.id} : envoyez ${aPayer.total} FCFA par Wave ${NUMERO_WAVE ? "au " + NUMERO_WAVE : "avec le lien ci-dessous"}, puis saisissez l’identifiant de la transaction.`;
+    $("#w-lien").hidden = !LIEN_WAVE; $("#w-lien").href = LIEN_WAVE;
+  }
+
   // La fidélité ne compte que les commandes payées
   async function majFidelite() {
     const { data } = await db.auth.getSession();
+    cadeauBtn.hidden = payerBtn.hidden = true;
     if (!data.session) { commandes = 0; return fidelite(); }
-    const { count, error } = await db.from("commandes").select("*", { count: "exact", head: true }).in("statut", ["payee", "livree"]).eq("client", data.session.user.id);
-    if (error) return;
-    commandes = count || 0; fidelite();
+    const id = data.session.user.id;
+    await chercherPaiement(id);
+    const c = await db.from("commandes").select("*", { count: "exact", head: true }).in("statut", ["payee", "livree"]).eq("client", id);
+    const k = await db.from("cadeaux").select("statut").eq("client", id);
+    if (c.error || k.error) return;
+    const dispo = Math.floor(c.count / 5) - k.data.length;
+    const n = dispo > 0 ? 5 : c.count % 5;
+    $("#tampons").textContent = "●".repeat(n) + "○".repeat(5 - n);
+    cadeauBtn.hidden = dispo <= 0;
+    $("#cadeau").textContent = dispo > 0 ? "Bravo ! Votre box gratuite vous attend."
+      : k.data.some(x => x.statut === "demande") ? "Cadeau demandé, la boutique vous contacte."
+      : `Encore ${5 - n} commande(s) payée(s) avant votre box gratuite.`;
   }
   majFidelite();
 
@@ -72,6 +120,8 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
     if (error) return alert("Commande refusée : " + error.message);
     $("#form").hidden = false; $("#info").hidden = true;
     panier = []; afficher(); pluie(); $("#panier").classList.remove("ouvert");
-    alert(`Commande n°${num} enregistrée. Paiement pas encore activé.`);
+    await majFidelite();
+    if (aPayer && (NUMERO_WAVE || LIEN_WAVE)) paie.showModal();
+    else alert(`Commande n°${num} enregistrée. La boutique vous contactera pour le paiement.`);
   };
 }
