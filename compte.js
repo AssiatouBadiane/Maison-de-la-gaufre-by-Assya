@@ -37,7 +37,7 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
   $("#c-sortir").onclick = async () => { await db.auth.signOut(); boite.close(); majFidelite(); };
 
   // Paiement Wave vérifié à la main : remplis l'un des deux
-  const NUMERO_WAVE = "";
+  const NUMERO_WAVE = "77 623 89 14";
   const LIEN_WAVE = "";
   const paie = document.createElement("dialog");
   paie.style.cssText = boite.style.cssText;
