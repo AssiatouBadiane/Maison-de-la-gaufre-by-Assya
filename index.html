@@ -71,7 +71,7 @@ nav strong{position:relative}
 .hero h1{margin-bottom:0}.hero small{display:block;font:italic 1.5rem Georgia,serif;color:#f2c77e;margin-top:8px;text-shadow:0 2px 8px #000}
 .leo{height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Crect width='60' height='60' fill='%23d9a55b'/%3E%3Cg fill='%23a86a2c' stroke='%232b170b' stroke-width='4' stroke-dasharray='14 6'%3E%3Cellipse cx='15' cy='15' rx='9' ry='7'/%3E%3Cellipse cx='45' cy='38' rx='8' ry='10'/%3E%3Cellipse cx='12' cy='48' rx='6' ry='5'/%3E%3Cellipse cx='46' cy='8' rx='5' ry='4'/%3E%3C/g%3E%3C/svg%3E");mask:var(--v);-webkit-mask:var(--v);--v:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='34'%3E%3Cpath d='M0 12Q30 0 60 12T120 12' fill='none' stroke='black' stroke-width='18'/%3E%3C/svg%3E") 0 0/120px 34px repeat-x}
 footer{padding-top:40px;text-align:center}
-</style>
+.photo{height:auto;aspect-ratio:1/1;position:relative;cursor:default}.photo img{position:absolute;inset:0}</style>
 </head>
 <body>
 <div id="spot"></div>
@@ -172,7 +172,7 @@ $("#menu").onclick=ev=>{
   l?l.q++:panier.push({...p,q:1});
   voler(ev.target);afficher();setTimeout(()=>{const x=$("#bulle");x.classList.remove("saute");void x.offsetWidth;x.classList.add("saute")},650);
  }else if(ev.target.closest(".photo")){
-  $("#zoom>div").innerHTML=visuel(p);$("#zoom").style.display="grid";
+  $("#zoom>div").innerHTML=visuel(p);
  }
 };
 $("#zoom").onclick=e=>{if(e.target.id=="zoom")$("#zoom").style.display="none"};
