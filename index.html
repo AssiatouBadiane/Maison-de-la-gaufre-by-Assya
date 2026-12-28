@@ -78,6 +78,7 @@ header{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}nav{gap:10px;
 #panier input,#panier select,#panier label,#panier>button{display:block;width:100%;margin:10px 0}
 dialog{border-radius:22px!important;width:min(92vw,380px)}dialog input,dialog button{width:100%;margin:5px 0}
 @media(max-width:600px){nav{position:static}}
+[hidden]{display:none!important}video::-webkit-media-controls-start-playback-button{display:none!important}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 </head>
@@ -86,7 +87,7 @@ dialog{border-radius:22px!important;width:min(92vw,380px)}dialog input,dialog bu
 <nav><strong>Ma Maison de la Gaufre</strong><a href="#menu">La carte</a><a href="#fidelite">Fidélité</a><a href="#avis-t">Avis</a></nav>
 <section class="hero">
  
- <video id="film" autoplay muted loop playsinline></video><script>document.getElementById("film").src=matchMedia("(orientation: portrait)").matches?"video-mobile.mp4":"video.mp4";</script>
+ <video id="film" autoplay muted loop playsinline preload="auto" poster="poster.jpg"></video><script>document.getElementById("film").src=matchMedia("(orientation: portrait)").matches?"video-mobile.mp4":"video.mp4";(v=>{v.muted=true;const go=()=>v.play().catch(()=>{});go();addEventListener("pointerdown",go,{once:true})})(document.getElementById("film"));</script>
  <div><h1>L’art de la gaufre</h1><small>by Assya</small><p>Croustillante dehors, fondante dedans.</p><a class="fort" href="#menu">Commander</a></div>
 </section>
 <header>

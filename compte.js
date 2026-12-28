@@ -38,11 +38,11 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
 
   // Paiement Wave vérifié à la main : remplis l'un des deux
   const NUMERO_WAVE = "77 623 89 14";
-  const LIEN_WAVE = "";
+  const LIEN_WAVE = "https://pay.wave.com/m/M_sn_sqBozh79uxC0/c/sn/";
   const paie = document.createElement("dialog");
   paie.style.cssText = boite.style.cssText;
   paie.innerHTML = `<h3>Payer ma commande</h3><p id="w-texte"></p>
-    <p><a id="w-lien" target="_blank" rel="noopener" style="color:var(--rose)">Ouvrir Wave</a></p>
+    <p><a id="w-lien" target="_blank" rel="noopener" class="fort" style="display:block;text-align:center;padding:14px;border-radius:999px;background:var(--rose);color:#140d09;text-decoration:none">Payer avec Wave</a></p>
     <p><input id="w-ref" placeholder="Identifiant de la transaction"></p>
     <button id="w-ok" class="fort">J’ai payé</button> <button id="w-plus">Plus tard</button>`;
   document.body.append(paie);
@@ -70,8 +70,8 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
     aPayer = data && data[0];
     payerBtn.hidden = !aPayer || !(NUMERO_WAVE || LIEN_WAVE);
     if (payerBtn.hidden) return;
-    $("#w-texte").textContent = `Commande n°${aPayer.id} : envoyez ${aPayer.total} FCFA par Wave ${NUMERO_WAVE ? "au " + NUMERO_WAVE : "avec le lien ci-dessous"}, puis saisissez l’identifiant de la transaction.`;
-    $("#w-lien").hidden = !LIEN_WAVE; $("#w-lien").href = LIEN_WAVE;
+    $("#w-texte").textContent = `Commande n°${aPayer.id} : veuillez payer Assia ${aPayer.total} FCFA avec Wave en cliquant sur ce bouton, puis revenez ici saisir l’identifiant de la transaction.`;
+    $("#w-lien").href = `${LIEN_WAVE}?amount=${aPayer.total}`;
   }
 
   // La fidélité ne compte que les commandes payées
