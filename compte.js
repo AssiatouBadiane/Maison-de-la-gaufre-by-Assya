@@ -198,4 +198,23 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
   }
   suivre(); setInterval(suivre, 30000);
   $("#payer").addEventListener("click", () => { try { Notification.requestPermission(); } catch {} });
+
+  // Notifications même quand le site est fermé
+  const cloche = document.createElement("button");
+  cloche.textContent = "🔔 Me prévenir"; $("nav").append(cloche);
+  cloche.onclick = async () => {
+    const { data: s } = await db.auth.getSession();
+    if (!s.session) return boite.showModal();
+    if (!("serviceWorker" in navigator) || !("PushManager" in window))
+      return alert("Sur iPhone : bouton Partager, « Sur l’écran d’accueil », puis ouvrez la boutique depuis cette icône et touchez à nouveau 🔔.");
+    try {
+      if (await Notification.requestPermission() !== "granted") return alert("Autorisez les notifications dans les réglages.");
+      await navigator.serviceWorker.register("sw.js");
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: "BEO5wWFduGjTnwAKBS4F9RhRz9t_4ot_1ALXVlqgIBi02EERwDgdAbOhzb2Nkltac56MybuyrDAtEWMaupY-eWI" });
+      const { error } = await db.rpc("abonner", { sub: sub.toJSON() });
+      if (error) throw error;
+      alert("C’est activé : vous serez prévenu quand votre commande changera.");
+    } catch (e) { alert("Activation impossible : " + e.message); }
+  };
 }

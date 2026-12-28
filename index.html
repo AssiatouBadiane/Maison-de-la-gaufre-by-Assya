@@ -71,11 +71,19 @@ nav strong{position:relative}
 .hero h1{margin-bottom:0}.hero small{display:block;font:italic 1.5rem Georgia,serif;color:#f2c77e;margin-top:8px;text-shadow:0 2px 8px #000}
 .leo{height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Crect width='60' height='60' fill='%23d9a55b'/%3E%3Cg fill='%23a86a2c' stroke='%232b170b' stroke-width='4' stroke-dasharray='14 6'%3E%3Cellipse cx='15' cy='15' rx='9' ry='7'/%3E%3Cellipse cx='45' cy='38' rx='8' ry='10'/%3E%3Cellipse cx='12' cy='48' rx='6' ry='5'/%3E%3Cellipse cx='46' cy='8' rx='5' ry='4'/%3E%3C/g%3E%3C/svg%3E");mask:var(--v);-webkit-mask:var(--v);--v:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='34'%3E%3Cpath d='M0 12Q30 0 60 12T120 12' fill='none' stroke='black' stroke-width='18'/%3E%3C/svg%3E") 0 0/120px 34px repeat-x}
 footer{padding-top:40px;text-align:center}
-.photo{height:auto;aspect-ratio:1/1;position:relative;cursor:default}.photo img{position:absolute;inset:0}</style>
+.photo{height:auto;aspect-ratio:1/1;position:relative;cursor:default}.photo img{position:absolute;inset:0}button,input,select,a.fort{border-radius:999px!important;min-height:44px}
+.grille{gap:22px}.carte{border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:8px}.carte h3{margin:6px 0 0}.carte p{margin:0}.carte .ajout{margin-top:auto;width:100%}
+.photo{border-radius:16px}.coeur{width:44px;padding:0;background:#140d09bb;border:0}
+header{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}nav{gap:10px;justify-content:center}nav strong{width:100%;text-align:center;margin:0}nav button{font-size:.9rem;min-height:38px}
+#panier input,#panier select,#panier label,#panier>button{display:block;width:100%;margin:10px 0}
+dialog{border-radius:22px!important;width:min(92vw,380px)}dialog input,dialog button{width:100%;margin:5px 0}
+@media(max-width:600px){nav{position:static}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
 <div id="spot"></div>
-<nav><strong>Ma Maison de la Gaufre<span class="pend" role="img" aria-label="Mascotte gaufre sucrée"><svg viewBox="0 0 60 90"><path d="M30 0V36" stroke="#c9994f" stroke-width="1.5"/><circle cx="30" cy="60" r="26" fill="#f6c873" stroke="#c98a3c" stroke-width="4"/><path d="M21 37V83M39 37V83M7 52H53M7 70H53" stroke="#dfa552" stroke-width="2"/><path d="M8 50Q12 33 30 33T52 50q-5 7-10 0q-5 9-12 1q-6 8-11 0q-6 6-11-1z" fill="#6b3519"/><g fill="#2b170b"><circle cx="21" cy="62" r="4"/><circle cx="39" cy="62" r="4"/></g><g fill="#fff"><circle cx="22.5" cy="60.5" r="1.4"/><circle cx="40.5" cy="60.5" r="1.4"/></g><g fill="#f08a7e" opacity=".7"><ellipse cx="14" cy="69" rx="4" ry="2.5"/><ellipse cx="46" cy="69" rx="4" ry="2.5"/></g><path d="M25 69q5 6 10 0" fill="none" stroke="#2b170b" stroke-width="2" stroke-linecap="round"/><path d="M30 37l-7-4v8zM30 37l7-4v8z" fill="#e8798f"/></svg></span><span class="pend" role="img" aria-label="Mascotte gaufre salée"><svg viewBox="0 0 60 90"><path d="M30 0V36" stroke="#c9994f" stroke-width="1.5"/><circle cx="30" cy="60" r="26" fill="#f6c873" stroke="#c98a3c" stroke-width="4"/><path d="M21 37V83M39 37V83M7 52H53M7 70H53" stroke="#dfa552" stroke-width="2"/><path d="M8 50Q12 33 30 33T52 50q-5 7-10 0q-5 9-12 1q-6 8-11 0q-6 6-11-1z" fill="#ffd84a"/><g fill="#2b170b"><circle cx="21" cy="62" r="4"/><circle cx="39" cy="62" r="4"/></g><g fill="#fff"><circle cx="22.5" cy="60.5" r="1.4"/><circle cx="40.5" cy="60.5" r="1.4"/></g><g fill="#f08a7e" opacity=".7"><ellipse cx="14" cy="69" rx="4" ry="2.5"/><ellipse cx="46" cy="69" rx="4" ry="2.5"/></g><path d="M25 69q5 6 10 0" fill="none" stroke="#2b170b" stroke-width="2" stroke-linecap="round"/><path d="M30 37l-7-4v8zM30 37l7-4v8z" fill="#e8798f"/></svg></span></strong><a href="#menu">La carte</a><a href="#fidelite">Fidélité</a><a href="#avis-t">Avis</a></nav>
+<nav><strong>Ma Maison de la Gaufre</strong><a href="#menu">La carte</a><a href="#fidelite">Fidélité</a><a href="#avis-t">Avis</a></nav>
 <section class="hero">
  
  <video id="film" autoplay muted loop playsinline></video><script>document.getElementById("film").src=matchMedia("(orientation: portrait)").matches?"video-mobile.mp4":"video.mp4";</script>
