@@ -43,8 +43,8 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
   paie.style.cssText = boite.style.cssText;
   paie.innerHTML = `<h3>Payer ma commande</h3><p id="w-texte"></p>
     <p><a id="w-lien" target="_blank" rel="noopener" class="fort" style="display:block;text-align:center;padding:14px;border-radius:999px;background:var(--rose);color:#140d09;text-decoration:none">Payer avec Wave</a></p>
-    <p><input id="w-ref" placeholder="Identifiant de la transaction"></p>
-    <button id="w-ok" class="fort">J’ai payé</button> <button id="w-plus">Plus tard</button>`;
+    <button id="w-especes" style="width:100%">Payer en espèces</button>
+    <button id="w-fermer" aria-label="Fermer" style="display:block;margin:12px auto 0;width:44px;border:0">✕</button>`;
   document.body.append(paie);
   const bouton = (parent, texte, action) => {
     const b = document.createElement("button");
@@ -57,20 +57,21 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
     if (error) return alert(error.message);
     alert("Demande envoyée ! La boutique vous remettra votre box."); majFidelite();
   });
-  $("#w-plus").onclick = () => paie.close();
-  $("#w-ok").onclick = async () => {
-    const { error } = await db.rpc("declarer_paiement", { num: aPayer.id, ref: $("#w-ref").value });
-    if (error) return alert(error.message);
-    paie.close(); $("#w-ref").value = "";
-    alert("Merci ! Nous vérifions votre paiement avant de préparer la commande."); majFidelite();
+  $("#w-fermer").onclick = () => paie.close();
+  // Wave : on note le choix, le lien s'ouvre en même temps
+  $("#w-lien").onclick = () => { db.rpc("declarer_paiement", { num: aPayer.id, ref: "Wave" }).then(() => {}); };
+  $("#w-especes").onclick = async () => {
+    const { error } = await db.rpc("declarer_paiement", { num: aPayer.id, ref: "Espèces" });
+    if (error) return alert("Choix déjà enregistré. Contactez la boutique pour le changer.");
+    paie.close(); alert("C’est noté : vous paierez en espèces."); majFidelite();
   };
   async function chercherPaiement(client) {
     const { data } = await db.from("commandes").select("id,total").eq("client", client)
-      .eq("statut", "en_attente").is("ref_paiement", null).order("id", { ascending: false }).limit(1);
+      .eq("statut", "en_attente").or("ref_paiement.is.null,ref_paiement.eq.Wave").order("id", { ascending: false }).limit(1);
     aPayer = data && data[0];
     payerBtn.hidden = !aPayer || !(NUMERO_WAVE || LIEN_WAVE);
     if (payerBtn.hidden) return;
-    $("#w-texte").textContent = `Commande n°${aPayer.id} : veuillez payer Assia ${aPayer.total} FCFA avec Wave en cliquant sur ce bouton, puis revenez ici saisir l’identifiant de la transaction.`;
+    $("#w-texte").textContent = `Commande n°${aPayer.id} : veuillez payer Assia ${aPayer.total} FCFA avec Wave en cliquant sur ce bouton, ou choisissez les espèces.`;
     $("#w-lien").href = `${LIEN_WAVE}?amount=${aPayer.total}`;
   }
 

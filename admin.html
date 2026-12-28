@@ -148,7 +148,7 @@ function dessiner() {
     for (const l of x.articles) ajouter(a, "p", `${l.q} × ${(plats.find(q => q.id === l.id) || {}).nom} (case ${l.id})`);
     ajouter(a, "h3", `${x.total} FCFA`);
     ajouter(a, "p", `${qui.nom || "?"} · ${x.adresse}`);
-    ajouter(a, "p", x.ref_paiement ? `💳 Paiement déclaré : ${x.ref_paiement} (à vérifier dans Wave)` : "Aucun paiement déclaré");
+    ajouter(a, "p", x.ref_paiement === "Espèces" ? "💵 Paiement en espèces" : x.ref_paiement ? "💳 Paiement Wave choisi (à vérifier dans Wave)" : "Aucun mode de paiement choisi");
     if (x.zone || x.heure) ajouter(a, "p", `🛵 ${x.zone || ""} ${x.frais ? "(" + x.frais + " FCFA inclus)" : ""} ${x.heure || ""}`);
     const tel = String(qui.tel || "").replace(/\D/g, "");
     if (tel) {
