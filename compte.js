@@ -28,7 +28,7 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
     if (infos.password.length < 6) return alert("Mot de passe : 6 caractères minimum");
     if (creation && !infos.options.data.nom) return alert("Indiquez votre nom");
     const { data, error } = creation ? await db.auth.signUp(infos) : await db.auth.signInWithPassword(infos);
-    if (error) return alert("Impossible : " + error.message);
+    if (error) return alert(/registered/.test(error.message) ? "Ce num\u00e9ro a d\u00e9j\u00e0 un compte : connectez-vous." : /Invalid login/.test(error.message) ? "Num\u00e9ro ou mot de passe incorrect." : "Impossible : " + error.message);
     if (!data.session) return alert("Compte non activé : contactez la boutique.");
     boite.close(); majFidelite();
   }
@@ -219,3 +219,29 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
     } catch (e) { alert("Activation impossible : " + e.message); }
   };
 }
+
+// Inscription plus simple
+(() => {
+  const nom = document.getElementById("c-nom");
+  if (!nom) return;
+  const d = nom.closest("dialog"), el = id => document.getElementById(id);
+  const lien = document.createElement("button");
+  lien.style.cssText = "border:0;background:none;text-decoration:underline";
+  d.append(lien);
+  let creation = false;
+  const voir = () => {
+    const connecte = Object.keys(localStorage).some(k => k.endsWith("-auth-token"));
+    d.querySelector("h3").textContent = connecte ? "Mon compte" : creation ? "Cr\u00e9er mon compte" : "Me connecter";
+    nom.parentElement.hidden = connecte || !creation;
+    el("c-tel").parentElement.hidden = el("c-mdp").parentElement.hidden = connecte;
+    el("c-creer").hidden = connecte || !creation;
+    el("c-entrer").hidden = connecte || creation;
+    el("c-entrer").className = "fort";
+    el("c-sortir").hidden = !connecte;
+    lien.hidden = connecte;
+    lien.textContent = creation ? "J\u2019ai d\u00e9j\u00e0 un compte" : "Nouveau ? Cr\u00e9er un compte";
+  };
+  lien.onclick = () => { creation = !creation; voir(); };
+  new MutationObserver(() => { if (d.open) voir(); }).observe(d, { attributes: true, attributeFilter: ["open"] });
+  d.onkeydown = e => { if (e.key === "Enter" && e.target.tagName === "INPUT") el(creation ? "c-creer" : "c-entrer").click(); };
+})();

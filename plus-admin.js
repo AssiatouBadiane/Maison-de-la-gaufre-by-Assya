@@ -50,3 +50,16 @@ function resume() {
   ajouter(pResume, "p", "À préparer :");
   for (const [id, q] of Object.entries(quantites)) ajouter(pResume, "p", `${q} × ${(plats.find(p => p.id === Number(id)) || {}).nom} (case ${id})`);
 }
+
+// Liste des clients inscrits
+const chargerAvant = chargerPlus;
+let pClients;
+chargerPlus = async function () {
+  await chargerAvant();
+  if (!pClients) pClients = panneau("Clients inscrits");
+  const { data } = await db.from("profils").select("*");
+  if (!data) return;
+  pClients.replaceChildren();
+  ajouter(pClients, "h3", `${data.length} compte(s), le v\u00f4tre compris`);
+  for (const c of data) ajouter(pClients, "p", `${c.nom || "?"} \u00b7 ${c.tel}`);
+};
