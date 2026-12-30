@@ -245,3 +245,20 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
   new MutationObserver(() => { if (d.open) voir(); }).observe(d, { attributes: true, attributeFilter: ["open"] });
   d.onkeydown = e => { if (e.key === "Enter" && e.target.tagName === "INPUT") el(creation ? "c-creer" : "c-entrer").click(); };
 })();
+// Bouton « Installer l’application »
+(() => {
+  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) return;
+  const b = document.createElement("button");
+  b.textContent = "Installer l’application";
+  document.querySelector("nav").append(b);
+  let invite;
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); invite = e; });
+  addEventListener("appinstalled", () => b.remove());
+  b.onclick = async () => {
+    if (invite) { invite.prompt(); invite = null; return; }
+    alert(/iphone|ipad|ipod/i.test(navigator.userAgent)
+      ? "Sur iPhone : dans Safari, touchez Partager puis « Sur l’écran d’accueil »."
+      : "Ouvrez le menu de votre navigateur puis touchez « Installer l’application » ou « Ajouter à l’écran d’accueil ».");
+  };
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+})();
