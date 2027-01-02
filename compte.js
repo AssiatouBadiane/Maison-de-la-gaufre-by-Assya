@@ -262,3 +262,22 @@ if (URL_SUPABASE && CLE_PUBLIQUE) {
   };
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 })();
+
+// Menu qui range les boutons
+(() => {
+  const nav = document.querySelector("nav");
+  const titre = nav.querySelector("strong");
+  const panneau = document.createElement("div");
+  panneau.hidden = true;
+  panneau.style.cssText = "width:100%;display:flex;flex-direction:column;align-items:stretch;text-align:center;gap:10px;padding:8px 0";
+  const ouvrir = document.createElement("button");
+  ouvrir.textContent = "\u2630 Menu";
+  for (const e of [...nav.children])
+    if (e !== titre && !/^(Installer|Payer)/.test(e.textContent)) panneau.append(e);
+  nav.append(ouvrir, panneau);
+  ouvrir.onclick = () => {
+    panneau.hidden = !panneau.hidden;
+    ouvrir.textContent = panneau.hidden ? "\u2630 Menu" : "\u2715 Fermer";
+  };
+  panneau.addEventListener("click", () => { panneau.hidden = true; ouvrir.textContent = "\u2630 Menu"; });
+})();
